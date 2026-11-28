@@ -1,4 +1,5 @@
-# Edit .env, then run: docker compose up -d
+# On first install, copy .env.example to .env and edit it.
+# Then run: docker compose up -d
 services:
   initialize:
     container_name: gpxdash-initialize

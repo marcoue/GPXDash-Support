@@ -9,9 +9,9 @@ Visit **[dashapps.app/gpxdash](https://dashapps.app/gpxdash/)** for information 
 ## Installation files
 
 - [docker-compose.yaml](docker-compose.yaml)
-- [.env](.env)
+- [.env.example](.env.example)
 
-Keep both files in the same folder. The supplied `.env` contains defaults and placeholders; keep your populated copy private.
+Keep `docker-compose.yaml` and your local `.env` in the same folder. On first installation, copy `.env.example` to `.env` and edit the values for your installation. The real `.env` and `data/` folder are ignored by Git so updates do not replace your settings or data.
 
 ## Support
 
