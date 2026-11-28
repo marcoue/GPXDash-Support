@@ -103,7 +103,7 @@ services:
 
   gpxdash-share-server:
     container_name: gpxdash-share-server
-    image: ghcr.io/marcoue/gpxdash:0.1.1
+    image: ghcr.io/marcoue/gpxdash:0.1.2
     restart: unless-stopped
     depends_on:
       gpxdash-server:
