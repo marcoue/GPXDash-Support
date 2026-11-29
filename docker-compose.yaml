@@ -8,7 +8,7 @@ services:
     # and generates internal security keys on the first run.
     # Reuses existing credentials on later runs, then exits.
     # An "Exited (0)" status is normal: setup completed successfully.
-    image: ghcr.io/marcoue/gpxdash:0.1.3
+    image: ghcr.io/marcoue/gpxdash:0.1.4
     user: "0:0"
     command: [python, -m, gpxdash_server.installation]
     env_file: .env
@@ -51,7 +51,7 @@ services:
 
   gpxdash-server:
     container_name: gpxdash-server
-    image: ghcr.io/marcoue/gpxdash:0.1.3
+    image: ghcr.io/marcoue/gpxdash:0.1.4
     restart: unless-stopped
     depends_on:
       database:
@@ -79,7 +79,7 @@ services:
 
   gpxdash-device-server:
     container_name: gpxdash-device-server
-    image: ghcr.io/marcoue/gpxdash:0.1.3
+    image: ghcr.io/marcoue/gpxdash:0.1.4
     restart: unless-stopped
     depends_on:
       gpxdash-server:
@@ -104,7 +104,7 @@ services:
 
   gpxdash-share-server:
     container_name: gpxdash-share-server
-    image: ghcr.io/marcoue/gpxdash:0.1.3
+    image: ghcr.io/marcoue/gpxdash:0.1.4
     restart: unless-stopped
     depends_on:
       gpxdash-server:
