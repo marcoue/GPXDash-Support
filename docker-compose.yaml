@@ -8,10 +8,12 @@ services:
     # and generates internal security keys on the first run.
     # Reuses existing credentials on later runs, then exits.
     # An "Exited (0)" status is normal: setup completed successfully.
-    image: ghcr.io/marcoue/gpxdash:0.1.4
+    image: ghcr.io/marcoue/gpxdash:0.1.5
     user: "0:0"
     command: [python, -m, gpxdash_server.installation]
     env_file: .env
+    environment:
+      TZ: "${TZ:-America/Toronto}"
     volumes:
       - ./data:/data
     restart: "no"
@@ -24,6 +26,7 @@ services:
       initialize:
         condition: service_completed_successfully
     environment:
+      TZ: "${TZ:-America/Toronto}"
       # Uses the database username you entered as DB_USER in .env.
       # Stops with an error if DB_USER is missing or empty. No change needed here.
       POSTGRES_USER: "${DB_USER:?Set DB_USER in .env}"
@@ -51,12 +54,13 @@ services:
 
   gpxdash-server:
     container_name: gpxdash-server
-    image: ghcr.io/marcoue/gpxdash:0.1.4
+    image: ghcr.io/marcoue/gpxdash:0.1.5
     restart: unless-stopped
     depends_on:
       database:
         condition: service_healthy
     environment:
+      TZ: "${TZ:-America/Toronto}"
       GPXDASH_PUBLIC_ORIGIN: "${GPXDASH_PUBLIC_ORIGIN:-}"
       GPXDASH_DEVICE_PUBLIC_ORIGIN: "${GPXDASH_DEVICE_PUBLIC_ORIGIN:-}"
       GPXDASH_TRUSTED_PROXY_IPS: "${GPXDASH_TRUSTED_PROXY_IPS:-}"
@@ -79,12 +83,13 @@ services:
 
   gpxdash-device-server:
     container_name: gpxdash-device-server
-    image: ghcr.io/marcoue/gpxdash:0.1.4
+    image: ghcr.io/marcoue/gpxdash:0.1.5
     restart: unless-stopped
     depends_on:
       gpxdash-server:
         condition: service_healthy
     environment:
+      TZ: "${TZ:-America/Toronto}"
       # Tells this container to handle connections and track uploads from the iPhone app.
       # Leave "device" unchanged; this container does not run the browser dashboard.
       GPXDASH_SURFACE: device
@@ -104,12 +109,13 @@ services:
 
   gpxdash-share-server:
     container_name: gpxdash-share-server
-    image: ghcr.io/marcoue/gpxdash:0.1.4
+    image: ghcr.io/marcoue/gpxdash:0.1.5
     restart: unless-stopped
     depends_on:
       gpxdash-server:
         condition: service_healthy
     environment:
+      TZ: "${TZ:-America/Toronto}"
       # Tells this container to display tracks through sharing links, not the private dashboard.
       # Leave "share" unchanged; visitors can only view what you have chosen to share.
       GPXDASH_SURFACE: share
