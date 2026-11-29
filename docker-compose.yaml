@@ -13,7 +13,7 @@ services:
     command: [python, -m, gpxdash_server.installation]
     env_file: .env
     environment:
-      TZ: "${TZ:-America/Toronto}"
+      TZ: "${TZ}"
     volumes:
       - ./data:/data
     restart: "no"
@@ -26,7 +26,7 @@ services:
       initialize:
         condition: service_completed_successfully
     environment:
-      TZ: "${TZ:-America/Toronto}"
+      TZ: "${TZ}"
       # Uses the database username you entered as DB_USER in .env.
       # Stops with an error if DB_USER is missing or empty. No change needed here.
       POSTGRES_USER: "${DB_USER:?Set DB_USER in .env}"
@@ -60,7 +60,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      TZ: "${TZ:-America/Toronto}"
+      TZ: "${TZ}"
       GPXDASH_PUBLIC_ORIGIN: "${GPXDASH_PUBLIC_ORIGIN:-}"
       GPXDASH_DEVICE_PUBLIC_ORIGIN: "${GPXDASH_DEVICE_PUBLIC_ORIGIN:-}"
       GPXDASH_TRUSTED_PROXY_IPS: "${GPXDASH_TRUSTED_PROXY_IPS:-}"
@@ -89,7 +89,7 @@ services:
       gpxdash-server:
         condition: service_healthy
     environment:
-      TZ: "${TZ:-America/Toronto}"
+      TZ: "${TZ}"
       # Tells this container to handle connections and track uploads from the iPhone app.
       # Leave "device" unchanged; this container does not run the browser dashboard.
       GPXDASH_SURFACE: device
@@ -115,7 +115,7 @@ services:
       gpxdash-server:
         condition: service_healthy
     environment:
-      TZ: "${TZ:-America/Toronto}"
+      TZ: "${TZ}"
       # Tells this container to display tracks through sharing links, not the private dashboard.
       # Leave "share" unchanged; visitors can only view what you have chosen to share.
       GPXDASH_SURFACE: share
