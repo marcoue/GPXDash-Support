@@ -15,7 +15,7 @@ services:
     environment:
       TZ: "${TZ}"
     volumes:
-      - ./data:/data
+      - ${GPXDASH_DATA_DIR:-./data}:/data
     restart: "no"
 
   database:
@@ -35,13 +35,14 @@ services:
       # Set the password in .env; no change needed here.
       POSTGRES_PASSWORD_FILE: /run/secrets/gpxdash_db_password
     volumes:
-      # Keeps database contents in ./data/postgres, beside this Compose file.
+      # Keeps database contents in postgres/ under GPXDASH_DATA_DIR from .env.
+      # Defaults to ./data/postgres beside this Compose file.
       # Preserves your data when containers are replaced. Include it in backups.
-      - ./data/postgres:/var/lib/postgresql/data
+      - ${GPXDASH_DATA_DIR:-./data}/postgres:/var/lib/postgresql/data
 
       # Gives PostgreSQL read-only access (:ro) to the password file
       # created by the initializer. No manual file creation needed.
-      - ./data/config/database:/run/secrets:ro
+      - ${GPXDASH_DATA_DIR:-./data}/config/database:/run/secrets:ro
     healthcheck:
       test: [CMD, pg_isready, -U, "${DB_USER}", -d, gpxdash]
       interval: 10s
@@ -74,9 +75,9 @@ services:
     # Keep the right-hand port at 8000.
       - "8001:8000"
     volumes:
-      - ./data/config/owner:/run/secrets:ro
-      - ./data/config/share:/run/gpxdash-share:ro
-      - ./data/support-logs:/var/log/gpxdash
+      - ${GPXDASH_DATA_DIR:-./data}/config/owner:/run/secrets:ro
+      - ${GPXDASH_DATA_DIR:-./data}/config/share:/run/gpxdash-share:ro
+      - ${GPXDASH_DATA_DIR:-./data}/support-logs:/var/log/gpxdash
     cpus: 4.0
     mem_limit: 4g
     pids_limit: 1024
@@ -102,9 +103,9 @@ services:
     # Point your device gateway/reverse proxy to that server port. Keep the right-hand port at 8000.
       - "8002:8000"
     volumes:
-      - ./data/config/owner:/run/secrets:ro
+      - ${GPXDASH_DATA_DIR:-./data}/config/owner:/run/secrets:ro
       # Diagnostic log for iPhone connections, shown in Settings → Support.
-      - ./data/support-logs:/var/log/gpxdash
+      - ${GPXDASH_DATA_DIR:-./data}/support-logs:/var/log/gpxdash
     cpus: 2.0
     mem_limit: 2g
     pids_limit: 512
@@ -128,9 +129,9 @@ services:
     # Point your sharing gateway/reverse proxy to that server port. Keep the right-hand port at 8000.
       - "8003:8000"
     volumes:
-      - ./data/config/share:/run/secrets:ro
+      - ${GPXDASH_DATA_DIR:-./data}/config/share:/run/secrets:ro
       # Diagnostic log for sharing links, shown in Settings → Support.
-      - ./data/support-logs:/var/log/gpxdash
+      - ${GPXDASH_DATA_DIR:-./data}/support-logs:/var/log/gpxdash
     cpus: 2.0
     mem_limit: 2g
     pids_limit: 512
