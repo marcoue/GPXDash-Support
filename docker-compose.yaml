@@ -8,7 +8,7 @@ services:
     # and generates internal security keys on the first run.
     # Reuses existing credentials on later runs, then exits.
     # An "Exited (0)" status is normal: setup completed successfully.
-    image: ghcr.io/marcoue/gpxdash:0.6.2
+    image: ghcr.io/marcoue/gpxdash:0.7.0
     user: "0:0"
     command: [python, -m, gpxdash_server.installation]
     env_file: .env
@@ -55,7 +55,7 @@ services:
 
   gpxdash-server:
     container_name: gpxdash-server
-    image: ghcr.io/marcoue/gpxdash:0.6.2
+    image: ghcr.io/marcoue/gpxdash:0.7.0
     restart: unless-stopped
     depends_on:
       database:
@@ -78,13 +78,15 @@ services:
       - ${GPXDASH_DATA_DIR:-./data}/config/owner:/run/secrets:ro
       - ${GPXDASH_DATA_DIR:-./data}/config/share:/run/gpxdash-share:ro
       - ${GPXDASH_DATA_DIR:-./data}/support-logs:/var/log/gpxdash
+      # Routing maps for Fill gap, downloaded and managed from the browser.
+      - ${GPXDASH_DATA_DIR:-./data}/routing-maps:/var/lib/gpxdash/routing-maps
     cpus: 4.0
     mem_limit: 4g
     pids_limit: 1024
 
   gpxdash-device-server:
     container_name: gpxdash-device-server
-    image: ghcr.io/marcoue/gpxdash:0.6.2
+    image: ghcr.io/marcoue/gpxdash:0.7.0
     restart: unless-stopped
     depends_on:
       gpxdash-server:
@@ -112,7 +114,7 @@ services:
 
   gpxdash-share-server:
     container_name: gpxdash-share-server
-    image: ghcr.io/marcoue/gpxdash:0.6.2
+    image: ghcr.io/marcoue/gpxdash:0.7.0
     restart: unless-stopped
     depends_on:
       gpxdash-server:
@@ -135,3 +137,23 @@ services:
     cpus: 2.0
     mem_limit: 2g
     pids_limit: 512
+
+  gpxdash-routing:
+    container_name: gpxdash-routing
+    # Calculates routes for Fill gap (Walking, Bike, Car...) with BRouter.
+    # Internal only: no port is published. Turn it on or off with GPXDASH_ROUTING in .env.
+    # Uses only the routing maps you add in Settings → Routing maps.
+    image: ghcr.io/marcoue/gpxdash:0.7.0-routing
+    restart: unless-stopped
+    scale: ${GPXDASH_ROUTING:-1}
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    environment:
+      TZ: "${TZ}"
+    volumes:
+      # Read-only (:ro) access to the routing maps managed by the dashboard.
+      - ${GPXDASH_DATA_DIR:-./data}/routing-maps/BRouter:/segments4:ro
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 256
