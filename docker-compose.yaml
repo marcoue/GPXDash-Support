@@ -8,7 +8,7 @@ services:
     # and generates internal security keys on the first run.
     # Reuses existing credentials on later runs, then exits.
     # An "Exited (0)" status is normal: setup completed successfully.
-    image: ghcr.io/marcoue/gpxdash:0.2
+    image: ghcr.io/marcoue/gpxdash:0.12.1
     user: "0:0"
     command: [python, -m, gpxdash_server.installation]
     env_file: .env
@@ -55,7 +55,7 @@ services:
 
   gpxdash-server:
     container_name: gpxdash-server
-    image: ghcr.io/marcoue/gpxdash:0.2
+    image: ghcr.io/marcoue/gpxdash:0.12.1
     restart: unless-stopped
     depends_on:
       database:
@@ -81,13 +81,16 @@ services:
       - ${GPXDASH_DATA_DIR:-./data}/support-logs:/var/log/gpxdash
       # Routing maps for Fill gap, downloaded and managed from the browser.
       - ${GPXDASH_DATA_DIR:-./data}/routing-maps:/var/lib/gpxdash/routing-maps
+      # Read-only (:ro) view of the database folder, used only to show disk usage
+      # to the administrator in the Tracks pane. The dashboard cannot change it.
+      - ${GPXDASH_DATA_DIR:-./data}/postgres:/var/lib/gpxdash/database-volume:ro
     cpus: 4.0
     mem_limit: 4g
     pids_limit: 1024
 
   gpxdash-device-server:
     container_name: gpxdash-device-server
-    image: ghcr.io/marcoue/gpxdash:0.2
+    image: ghcr.io/marcoue/gpxdash:0.12.1
     restart: unless-stopped
     depends_on:
       gpxdash-server:
@@ -116,7 +119,7 @@ services:
 
   gpxdash-share-server:
     container_name: gpxdash-share-server
-    image: ghcr.io/marcoue/gpxdash:0.2
+    image: ghcr.io/marcoue/gpxdash:0.12.1
     restart: unless-stopped
     depends_on:
       gpxdash-server:
